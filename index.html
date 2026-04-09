@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=0">
+<title>觉察日·记 | 每日修行舱</title>
+
+<style>
+:root {
+    --brand-main: #3d5a52;
+    --brand-light: #f7f9f8;
+    --brand-gold: #c3a478;
+    --text-main: #333333;
+    --text-hint: #718096;
+    --shadow-soft: 0 10px 40px rgba(61, 90, 82, 0.08);
+    --card-bg: rgba(255, 255, 255, 0.95);
+}
+
+body {
+    background-color: var(--brand-light);
+    background-image: radial-gradient(at top left, #ffffff 0%, transparent 70%),
+                      radial-gradient(at bottom right, #e8f0ec 0%, transparent 70%);
+    background-attachment: fixed;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text-main);
+    margin:0;
+    padding:20px 15px;
+    padding-bottom:120px;
+}
+
+.header{text-align:center;margin-bottom:25px;margin-top:15px;}
+.header h1{font-size:26px;color:var(--brand-main);margin-bottom:5px;font-weight:800;}
+.header p{font-size:14px;color:var(--text-hint);}
+
+.form-card{
+background:var(--card-bg);
+backdrop-filter:blur(20px);
+-webkit-backdrop-filter:blur(20px);
+border-radius:20px;
+box-shadow:var(--shadow-soft);
+padding:24px;
+margin-bottom:20px;
+border:1px solid rgba(255,255,255,1);
+}
+
+.form-group{margin-bottom:28px;}
+.form-group:last-child{margin-bottom:0;}
+
+.box-title{
+font-size:17px;
+font-weight:700;
+color:var(--brand-main);
+margin-bottom:8px;
+display:flex;
+align-items:center;
+}
+
+.box-title i{font-style:normal;margin-right:8px;font-size:18px;}
+
+.hint-text{
+font-size:13.5px;
+color:var(--text-hint);
+line-height:1.6;
+margin-bottom:12px;
+padding:8px 12px;
+background:rgba(195,164,120,0.1);
+border-left:3px solid var(--brand-gold);
+border-radius:4px;
+white-space:pre-wrap;
+}
+
+input[type="text"],textarea{
+width:100%;
+border:none;
+background:#f0f4f2;
+border-radius:12px;
+padding:16px;
+font-size:15px;
+color:var(--text-main);
+line-height:1.6;
+outline:none;
+transition:0.3s;
+box-sizing:border-box;
+}
+
+textarea{height:110px;resize:none;}
+
+input:focus,textarea:focus{
+background:#fff;
+box-shadow:0 0 0 2px var(--brand-gold);
+}
+
+::placeholder{color:#ccc;font-weight:300;}
+
+.submit-btn-wrap{
+position:fixed;
+bottom:30px;
+left:0;
+width:100%;
+display:flex;
+justify-content:center;
+z-index:99;
+padding:0 20px;
+box-sizing:border-box;
+}
+
+.submit-btn{
+background:var(--brand-main);
+color:white;
+width:100%;
+max-width:400px;
+border:none;
+padding:18px;
+border-radius:30px;
+font-size:18px;
+font-weight:600;
+letter-spacing:1px;
+box-shadow:0 8px 20px rgba(61,90,82,0.3);
+cursor:pointer;
+}
+
+.toast{
+position:fixed;
+top:40%;
+left:50%;
+transform:translate(-50%,-50%);
+background:rgba(0,0,0,0.85);
+color:white;
+padding:18px 25px;
+border-radius:12px;
+font-size:15px;
+text-align:center;
+z-index:1000;
+opacity:0;
+pointer-events:none;
+transition:0.3s;
+line-height:1.5;
+}
+
+.toast.show{opacity:1;transform:translate(-50%,-45%);}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h1 id="page-title"></h1>
+<p id="page-desc"></p>
+</div>
+
+<div class="form-card">
+<div class="form-group" style="margin-bottom:0;">
+<div class="box-title"><i>👤</i>我是觉察者</div>
+<input type="text" id="input-name" placeholder="请输入您的称呼 / 群昵称">
+</div>
+</div>
+
+<div class="form-card" id="q-container"></div>
+
+<div class="submit-btn-wrap">
+<button class="submit-btn" onclick="generateAndCopy()">🚀 萃取智慧 & 一键复制回大群</button>
+</div>
+
+<div class="toast" id="toast">✨ 日记排版完成，已存入剪贴板！<br>请返回微信群粘贴发送</div>
+
+<script>
+
+const dailyConfig = {
+dayTag:"Day 01",
+pageTitle:"Day 01 | 剥离事实与想法",
+pageDesc:"摄像机不讲故事，它只还原真实的疆域。",
+questions:[
+{
+id:"q1",
+icon:"☁️",
+title:"【第一区：我的内在气象站】",
+hint:"感受当下。用一种天气描述你的内在感受：\n• 练习前的天气及能量（0-10）：\n• 练习后的天气及能量（0-10）：",
+placeholder:"例如：雷暴，2分 ➡️ 转晴，8分"
+},
+{
+id:"q2",
+icon:"🎬",
+title:"【第二区：今日真相还原】",
+hint:"找到今天一件让你起心动念的小事：\n• 像无感情摄像机拍到的【事实】是：\n• 大脑给自己脑补加戏的【剧本】是：",
+placeholder:"在这里倾倒你的事件与内心戏..."
+},
+{
+id:"q3",
+icon:"🌠",
+title:"【第三区：捕捉今日流星】",
+hint:"今天最有穿透力的一句感悟是什么？",
+placeholder:"在此留下你最闪光的洞见..."
+}
+],
+footerSignature:"________________________\n🌟 不做命运的盲从者，做思想的设计师。\n「杉雀还珠学苑」伴你破境同行。"
+}
+
+document.getElementById('page-title').innerText=dailyConfig.pageTitle
+document.getElementById('page-desc').innerText=dailyConfig.pageDesc
+
+const qContainer=document.getElementById('q-container')
+
+dailyConfig.questions.forEach(q=>{
+qContainer.innerHTML+=`
+<div class="form-group">
+<div class="box-title"><i>${q.icon}</i>${q.title}</div>
+<div class="hint-text">${q.hint}</div>
+<textarea id="${q.id}" placeholder="${q.placeholder}"></textarea>
+</div>`
+})
+
+async function generateAndCopy(){
+
+const name=document.getElementById('input-name').value||"匿名的智慧探索者"
+
+let resultText=`📜 觉察日·记 ${dailyConfig.dayTag}\n`
+resultText+=`👑 记录人：${name}\n\n`
+
+dailyConfig.questions.forEach(q=>{
+const answer=document.getElementById(q.id).value||"（此处留白以待未来）"
+resultText+=`${q.icon} ${q.title}\n`
+resultText+=`  └ ${answer}\n\n`
+})
+
+resultText+=dailyConfig.footerSignature
+
+try{
+
+await navigator.clipboard.writeText(resultText)
+
+}catch{
+
+const textarea=document.createElement("textarea")
+textarea.value=resultText
+document.body.appendChild(textarea)
+textarea.select()
+document.execCommand("copy")
+document.body.removeChild(textarea)
+
+}
+
+showToast()
+
+}
+
+function showToast(){
+const toast=document.getElementById('toast')
+toast.classList.add('show')
+setTimeout(()=>{toast.classList.remove('show')},3000)
+}
+
+</script>
+
+</body>
+</html>
